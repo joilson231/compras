@@ -51,6 +51,11 @@ window.addEventListener('hashchange', () => { app.aba = abaDoHash(); desenhar();
 
 desenhar();
 
+// Se ela guardar o celular com o teclado aberto, o preço digitado é salvo antes do Android fechar o app.
+const soltarCampo = () => document.activeElement?.blur?.();
+window.addEventListener('pagehide', soltarCampo);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') soltarCampo(); });
+
 if ('serviceWorker' in navigator && !demo && location.hostname !== 'localhost') {
   navigator.serviceWorker.register('sw.js').catch(() => { /* sem modo offline */ });
 }

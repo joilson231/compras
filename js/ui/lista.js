@@ -12,6 +12,9 @@ const setor = (id) => SETORES.find((s) => s.id === id);
 const precoTxt = (c) => (c == null ? '' : (c / 100).toFixed(2).replace('.', ','));
 const achar = (id) => app.estado.itens.find((i) => i.id === id);
 
+// Item que acabou de ser marcado por digitar o preço: o toque na caixa logo em seguida não pode desmarcá-lo.
+let autoMarcado = null;
+
 function htmlTopo(e) {
   const p = previsao(e);
   return `<p class="titulo">Compras do mês</p>
@@ -51,6 +54,7 @@ function htmlItem(e, i) {
       <label class="preco"><span>R$</span><input data-acao="preco" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off"
         value="${precoTxt(i.preco)}" placeholder="${ultimo != null ? 'última: ' + precoTxt(ultimo) : 'preço'}" aria-label="Preço de uma unidade de ${esc(i.nome)}"></label>
       ${sub}
+      ${!i.marcado && i.preco == null && ultimo != null ? `<button class="btn usar" data-acao="usar" aria-label="Usar o último preço, ${precoTxt(ultimo)}">usar ${precoTxt(ultimo)}</button>` : ''}
     </div>
   </li>`;
 }
@@ -116,7 +120,8 @@ function mudarPreco(el, input) {
   const c = txt ? parsePreco(txt) : null;
   if (txt && c == null) { input.value = precoTxt(item.preco); aviso('Preço não entendido. Exemplo: 5,30'); return; }
   definirPreco(app.estado, id, c);
-  if (c != null) marcar(app.estado, id, true);
+  if (c != null && !item.marcado) { marcar(app.estado, id, true); autoMarcado = { id, t: Date.now() }; }
+  $('.usar', input.closest('.item'))?.remove();
   guardar();
   // Atualiza só o que mudou, para não fechar o teclado se ela já tocou em outro campo.
   input.value = precoTxt(c);
@@ -145,7 +150,15 @@ async function clique(el, ev) {
   const id = b.closest('.item')?.dataset.id;
   const item = achar(id); if (!item) return;
   switch (b.dataset.acao) {
-    case 'marcar': marcar(app.estado, id, !item.marcado); return mudou();
+    case 'marcar':
+      if (autoMarcado?.id === id && Date.now() - autoMarcado.t < 800) { autoMarcado = null; return mudou(); }
+      autoMarcado = null;
+      marcar(app.estado, id, !item.marcado); return mudou();
+    case 'usar': {
+      const ultimo = app.estado.memoria[normalizar(item.nome)]?.ultimoPreco;
+      if (ultimo == null) return;
+      definirPreco(app.estado, id, ultimo); marcar(app.estado, id, true); return mudou();
+    }
     case 'menos': mudarQtd(app.estado, id, -1); return mudou();
     case 'mais': mudarQtd(app.estado, id, +1); return mudou();
     case 'excluir':

@@ -51,6 +51,32 @@
   certo([...document.querySelectorAll('.sugestao')].some((b) => txt(b) === 'Café'), 'sugestão de café não apareceu');
   certo(item('Feijão')?.querySelector('[data-acao="preco"]').placeholder === 'preço', 'placeholder errado');
 
+  campo.value = ''; campo.dispatchEvent(new Event('input', { bubbles: true }));
+  const digitar = (input, texto) => { input.focus(); input.select(); document.execCommand('insertText', false, texto); };
+
+  // Digitar o preço e logo tocar na caixa: o item tem que ficar marcado (o toque não pode desmarcar).
+  const pf = item('Feijão').querySelector('[data-acao="preco"]');
+  digitar(pf, '7,90'); pf.blur(); item('Feijão').querySelector('.marcar').click(); await dorme(80);
+  certo(item('Feijão').classList.contains('marcado'), 'preço + toque na caixa desmarcou o feijão');
+  certo(txt($('.topo-total strong')) === 'R$ 7,90', 'total depois do feijão: ' + txt($('.topo-total strong')));
+  item('Feijão').querySelector('.marcar').click(); await dorme(900);
+  item('Feijão').querySelector('.marcar').click(); await dorme(80);
+  certo(item('Feijão').classList.contains('marcado'), 'desmarcar/marcar depois não funciona');
+
+  // Preço digitado e celular guardado sem fechar o teclado: tem que ficar salvo.
+  digitar(item('Arroz').querySelector('[data-acao="preco"]'), '27,90');
+  window.dispatchEvent(new Event('pagehide')); await dorme(50);
+  const arroz = JSON.parse(localStorage.getItem('compras-mae')).itens.find((i) => i.nome === 'Arroz');
+  certo(arroz.preco === 2790, 'preço digitado se perdeu ao sair do app');
+
+  // Confirmar o último preço com um toque.
+  await anotar('Café');
+  const usar = item('Café').querySelector('[data-acao="usar"]');
+  certo(usar && txt(usar).includes('18,90'), 'sem botão para usar o último preço');
+  usar.click(); await dorme(80);
+  certo(item('Café').classList.contains('marcado') && item('Café').querySelector('[data-acao="preco"]').value === '18,90', 'usar último preço não marcou');
+  certo(txt($('.topo-total strong')) === 'R$ 54,70', 'total final: ' + txt($('.topo-total strong')));
+
   const salvo = JSON.parse(localStorage.getItem('compras-mae'));
   certo(salvo.compras.length === 1 && salvo.memoria.cafe.ultimoPreco === 1890, 'não salvou no celular');
   return 'fluxo ok';

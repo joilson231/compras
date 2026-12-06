@@ -75,6 +75,20 @@ async function rodar(c, porta) {
   const larg = await cmd('Runtime.evaluate', { expression: 'Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll(".painel")].map(e=>e.scrollWidth))', returnByValue: true });
   const w = larg.result.result.value;
   if (w > W) erros.push(`ROLAGEM LATERAL: largura ${w}px`);
+  const tam = await cmd('Runtime.evaluate', { returnByValue: true, expression: `(() => {
+    const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.opacity !== '0' && !el.closest('[hidden]'); };
+    const ruins = [];
+    for (const el of document.querySelectorAll('#tela *, #abas *, .fundo *')) {
+      const temTexto = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (temTexto && vis(el) && parseFloat(getComputedStyle(el).fontSize) < 17.9) ruins.push('letra ' + getComputedStyle(el).fontSize + ': ' + el.textContent.trim().slice(0, 25));
+    }
+    for (const el of document.querySelectorAll('#tela button, #tela input, #abas button, .fundo button, .fundo input')) {
+      const r = el.getBoundingClientRect();
+      if (vis(el) && Math.min(r.width, r.height) < 47.5) ruins.push('alvo ' + Math.round(r.width) + 'x' + Math.round(r.height) + ': ' + (el.textContent.trim() || el.placeholder || el.className).slice(0, 25));
+    }
+    return [...new Set(ruins)];
+  })()` });
+  for (const r of tam.result.result.value || []) erros.push('PEQUENO ' + r);
   const shot = await cmd('Page.captureScreenshot', { format: 'png' });
   writeFileSync(join(saida, c.nome + '.png'), Buffer.from(shot.result.data, 'base64'));
   ws.close();
