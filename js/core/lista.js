@@ -2,9 +2,10 @@
 // As funções alteram o estado recebido. Dinheiro em centavos.
 import { normalizar, uid } from './texto.js';
 import { SETORES, setorDe } from './setores.js';
+import { comodosIniciais } from './casa.js';
 
 export function novoEstado() {
-  return { versao: 1, seq: 0, itens: [], memoria: {}, comodos: [], compras: [] };
+  return { versao: 1, seq: 0, itens: [], memoria: {}, comodos: comodosIniciais(), compras: [] };
 }
 
 const achar = (e, id) => e.itens.find((i) => i.id === id);
