@@ -85,3 +85,45 @@ export function contagemSetores(e) {
   }
   return SETORES.filter((s) => c[s.id]).map((s) => c[s.id]);
 }
+
+// --- Terminar compra ---
+
+const marcados = (e) => e.itens.filter((i) => i.marcado);
+
+export function resumoTerminar(e) {
+  const m = marcados(e);
+  return { itens: m.length, total: total(e) };
+}
+
+export function terminarCompra(e, agora = new Date()) {
+  const r = resumoTerminar(e);
+  if (!r.itens) return { itens: 0, total: 0 };
+  for (const i of marcados(e)) {
+    if (i.preco == null) continue;
+    const k = chaveDe(i.nome);
+    e.memoria[k] = { ...(e.memoria[k] || { nome: i.nome }), ultimoPreco: i.preco };
+  }
+  e.itens = e.itens.filter((i) => !i.marcado);
+  e.compras.push({ data: agora.toISOString(), total: r.total, itens: r.itens });
+  return r;
+}
+
+// --- Sugestões ---
+
+export function sugestoes(e, texto, max = 5) {
+  const t = normalizar(texto);
+  if (!t) return [];
+  const naLista = new Set(e.itens.map((i) => chaveDe(i.nome)));
+  const comeca = [], contem = [];
+  for (const [k, m] of Object.entries(e.memoria)) {
+    if (m.oculto || naLista.has(k)) continue;
+    if (k.startsWith(t)) comeca.push(m.nome); else if (k.includes(t)) contem.push(m.nome);
+  }
+  const alfa = (a, b) => normalizar(a).localeCompare(normalizar(b), 'pt-BR');
+  return [...comeca.sort(alfa), ...contem.sort(alfa)].slice(0, max);
+}
+
+export function esquecer(e, nome) {
+  const m = e.memoria[chaveDe(nome)];
+  if (m) m.oculto = true;
+}
