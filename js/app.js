@@ -26,9 +26,14 @@ export function desenhar() {
   for (const b of document.querySelectorAll('#abas button')) b.setAttribute('aria-current', b.dataset.aba === app.aba ? 'page' : 'false');
 }
 
+// Salva sem redesenhar (para não tirar o teclado de um campo).
+export function guardar() {
+  if (!app.demo && !salvar(app.estado)) aviso('Não consegui guardar no celular');
+}
+
 // Chamar depois de qualquer mudança no estado.
 export function mudou() {
-  if (!app.demo && !salvar(app.estado)) aviso('Não consegui guardar no celular');
+  guardar();
   desenhar();
 }
 
