@@ -24,8 +24,10 @@ const C = [
   { nome: '08-fluxo', url: '', esperar: 800, fluxo: true },
   { nome: '09-sugestoes', url: '?demo', js: "const i=document.querySelector('.anotar input');i.value='ce';i.dispatchEvent(new Event('input',{bubbles:true}))" },
   { nome: '10-fim-lista', url: '?demo', js: 'window.scrollTo(0, 99999)' },
+  { nome: '12-sem-internet', url: '', offline: true },
   { nome: '11-nome-longo', url: '?demo', js: "const i=document.querySelector('.anotar input');i.value='Sabão em pó líquido concentrado para roupas brancas e coloridas';document.querySelector('.anotar').requestSubmit();window.scrollTo(0, 99999)" },
-].filter((c) => !so.length || so.some((s) => c.nome.includes(s)));
+].filter((c) => !so.length || so.some((s) => c.nome.includes(s)))
+  .filter((c) => !c.offline || !BASE.includes('localhost')); // offline só existe no site publicado
 
 const dorme = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -66,6 +68,17 @@ async function rodar(c, porta) {
   const abas = await cmd('Runtime.evaluate', { expression: "document.querySelectorAll('#abas button').length", returnByValue: true });
   if (!abas.result.result.value) erros.push('APP NÃO DESENHOU AS ABAS');
   if (!String(tit.result.result.value).startsWith('Compras|http')) erros.push('PÁGINA NÃO CARREGOU: ' + tit.result.result.value);
+  if (c.offline) {
+    // Espera o service worker guardar o app, corta a rede e recarrega: tem que abrir igual.
+    await cmd('Runtime.evaluate', { expression: 'navigator.serviceWorker.ready.then(() => new Promise((r) => setTimeout(r, 500)))', awaitPromise: true });
+    await cmd('Network.enable');
+    await cmd('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await cmd('Page.reload', { ignoreCache: false });
+    await dorme(1500);
+    const off = await cmd('Runtime.evaluate', { expression: "document.querySelectorAll('#abas button').length + '|' + !!navigator.serviceWorker.controller", returnByValue: true });
+    if (off.result.result.value !== '3|true') erros.push('SEM INTERNET NÃO ABRIU: ' + off.result.result.value);
+    erros.splice(0, erros.length, ...erros.filter((x) => !/ERR_INTERNET_DISCONNECTED|net::/.test(x)));
+  }
   if (c.js) { await cmd('Runtime.evaluate', { expression: c.js }); await dorme(300); }
   if (c.fluxo) {
     const r = await cmd('Runtime.evaluate', { expression: readFileSync(new URL('./fluxo-pagina.js', import.meta.url), 'utf8'), awaitPromise: true, returnByValue: true });
