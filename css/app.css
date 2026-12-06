@@ -133,3 +133,39 @@ button { cursor: pointer; }
 .escolher-setor { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
 .escolher-setor button { min-height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 10px; text-align: left; border: 2px solid var(--linha); border-radius: 14px; background: #fff; font-size: .95rem; font-weight: 600; }
 .escolher-setor button[aria-pressed="true"] { border-color: var(--verde); background: var(--verde-claro); }
+
+/* ---------- Conferir ---------- */
+.topo-sub { margin: 4px 0 0; color: #d9f0e2; font-size: .95rem; }
+.comodos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.comodo { min-height: 120px; border: 2px solid var(--linha); background: var(--cartao); border-radius: 18px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; padding: 12px 14px; text-align: left; }
+.comodo-sempre { grid-column: 1 / -1; min-height: 100px; background: #fff8e0; border-color: #f0d98a; }
+.comodo-icone { font-size: 2rem; line-height: 1.1; margin-bottom: auto; }
+.comodo-nome { font-weight: 800; font-size: 1.1rem; }
+.comodo-conta { color: var(--suave); font-size: .9rem; }
+.topo-comodo { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 6px; }
+.voltar { border: 0; background: none; color: #fff; font-weight: 700; min-height: 44px; padding: 0; font-size: 1rem; opacity: .95; }
+.conf-lista { list-style: none; margin: 12px 0 0; padding: 0; background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; overflow: hidden; }
+.conf-lista li { display: flex; align-items: center; border-top: 1px solid var(--linha); }
+.conf-lista li:first-child { border-top: 0; }
+.conf-lista li > .conf-nome { flex: 1; padding: 0 16px; }
+.conf-item { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 58px; padding: 0 16px; border: 0; background: none; text-align: left; }
+.conf-nome { font-weight: 700; font-size: 1.05rem; }
+.conf-acao { flex: none; color: var(--verde); font-weight: 800; }
+.conf-item.ja { background: #f1f6f2; }
+.conf-item.ja .conf-nome, .conf-item.ja .conf-acao { color: var(--suave); }
+.tirar { color: var(--vermelho); }
+.acrescentar { margin-top: 16px; }
+.editar-comodo { margin-top: 10px; color: var(--suave); }
+
+/* ---------- Gastos ---------- */
+.meses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.mes { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; overflow: hidden; }
+.mes-topo { width: 100%; min-height: 72px; display: flex; align-items: center; gap: 10px; padding: 0 14px 0 16px; border: 0; background: none; text-align: left; }
+.mes-topo > span:first-child { flex: 1; }
+.mes-nome { display: block; font-weight: 800; font-size: 1.15rem; }
+.mes-conta { display: block; color: var(--suave); font-size: .9rem; }
+.mes-topo strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.seta { color: var(--suave); }
+.compras { list-style: none; margin: 0; padding: 0 16px 8px; }
+.compras li { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--linha); color: var(--suave); }
+.compras strong { color: var(--texto); font-variant-numeric: tabular-nums; }

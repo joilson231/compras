@@ -18,6 +18,8 @@ const C = [
   { nome: '04-conferir', url: '?demo#conferir' },
   { nome: '05-comodo', url: '?demo#conferir', js: "document.querySelector('.comodo')?.click()" },
   { nome: '06-gastos', url: '?demo#gastos' },
+  { nome: '06b-gastos-aberto', url: '?demo#gastos', js: "document.querySelector('.mes-topo').click()" },
+  { nome: '05b-sempre', url: '?demo#conferir', js: "document.querySelector('.comodo').click();document.querySelector('[data-todos]').click()" },
   { nome: '07-vazio', url: '' },
   { nome: '08-fluxo', url: '', esperar: 800, fluxo: true },
   { nome: '09-sugestoes', url: '?demo', js: "const i=document.querySelector('.anotar input');i.value='ce';i.dispatchEvent(new Event('input',{bubbles:true}))" },

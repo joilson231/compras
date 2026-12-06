@@ -8,7 +8,7 @@ const INICIAIS = [
   { id: 'despensa', nome: 'Despensa', icone: '🥫', itens: ['Macarrão', 'Farinha de mandioca', 'Molho de tomate', 'Sardinha', 'Biscoito', 'Leite em pó', 'Fubá', 'Achocolatado'] },
   { id: 'geladeira', nome: 'Geladeira', icone: '🧊', itens: ['Leite', 'Ovos', 'Manteiga', 'Queijo', 'Presunto', 'Iogurte', 'Frango', 'Carne moída'] },
   { id: 'banheiro', nome: 'Banheiro', icone: '🚿', itens: ['Sabonete', 'Shampoo', 'Condicionador', 'Creme dental', 'Escova de dente', 'Desodorante', 'Absorvente'] },
-  { id: 'lavanderia', nome: 'Lavanderia', icone: '🧺', itens: ['Sabão em pó', 'Amaciante', 'Água sanitária', 'Desinfetante', 'Sabão em barra', 'Multiuso', 'Pregador'] },
+  { id: 'lavanderia', nome: 'Lavanderia', icone: '🧼', itens: ['Sabão em pó', 'Amaciante', 'Água sanitária', 'Desinfetante', 'Sabão em barra', 'Multiuso', 'Pregador'] },
 ];
 
 export const comodosIniciais = () => INICIAIS.map((c) => ({ ...c, itens: [...c.itens] }));
